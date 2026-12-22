@@ -1,0 +1,6 @@
+{
+  "name": "Vesper",
+  "description": "Discover, create, and converse with lifelike AI characters featuring persistent long-term memory, expressive AI voice chat, portrait generation, and saved chat histories.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["server-side-ai"]
+}
