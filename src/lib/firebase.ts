@@ -46,8 +46,13 @@ import {
 } from '../types';
 import { LIMITS, isValidAvatarUrl, sanitizeId, truncate } from './validation';
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+const runtimeFirebaseConfig = {
+  ...firebaseConfig,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || firebaseConfig.apiKey,
+};
+
+const app = initializeApp(runtimeFirebaseConfig);
+export const db = getFirestore(app, runtimeFirebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
 
