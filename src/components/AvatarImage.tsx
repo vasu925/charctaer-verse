@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 interface AvatarImageProps {
   src?: string;
@@ -29,6 +29,11 @@ export function AvatarImage({
   imgClassName = 'w-full h-full object-cover object-top',
 }: AvatarImageProps) {
   const [failed, setFailed] = useState(false);
+
+  // A new uploaded/generated URL must get a fresh image-load attempt.
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (!src || failed) {
     const initials = name
