@@ -232,7 +232,7 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
         temperature: data.temperature ?? 0.72,
         top_p: 0.9,
         do_sample: true,
-        repetition_penalty: 1.12,
+        repetition_penalty: 1.18,
         return_full_text: false,
         streamer,
         stopping_criteria: stoppingCriteria,
