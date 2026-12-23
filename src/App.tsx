@@ -100,7 +100,15 @@ function VesperApp() {
         try {
           const profile = await ensureUserProfile(nextUser);
           // Migrate accounts that previously selected the computer-only Ollama option.
-          setPreferredEngine((profile.preferredEngine as string) === 'ollama' ? 'local' : (profile.preferredEngine || 'auto'));
+          const savedEngine = profile.preferredEngine as string;
+          const safeEngine: ChatEngine =
+            savedEngine === 'grok' || savedEngine === 'gemini'
+              ? savedEngine
+              : 'auto';
+          setPreferredEngine(safeEngine);
+          if (savedEngine !== safeEngine) {
+            void updatePreferredEngine(nextUser.uid, safeEngine);
+          }
         } catch {
           // Profile creation error already logged via handleFirestoreError
         }
@@ -271,9 +279,11 @@ function VesperApp() {
   };
 
   const handleEngineChange = (engine: ChatEngine) => {
-    setPreferredEngine(engine);
+    const safeEngine: ChatEngine =
+      engine === 'grok' || engine === 'gemini' ? engine : 'auto';
+    setPreferredEngine(safeEngine);
     if (user?.uid) {
-      void updatePreferredEngine(user.uid, engine);
+      void updatePreferredEngine(user.uid, safeEngine);
     }
   };
 
