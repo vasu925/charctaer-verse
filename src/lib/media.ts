@@ -1,4 +1,5 @@
 import { getAuthHeaders } from './api';
+import { readApiJson } from './apiResponse';
 
 const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
 const MAX_CLIENT_BYTES = 5 * 1024 * 1024;
@@ -69,9 +70,9 @@ export async function uploadCustomImage(file: File): Promise<string> {
     body: JSON.stringify({ dataUrl }),
   });
 
-  const data = (await res.json()) as { imageUrl?: string; error?: string };
-  if (!res.ok || !data.imageUrl) {
-    throw new Error(data.error || 'Could not upload image.');
+  const data = await readApiJson<{ imageUrl?: string; error?: string }>(res);
+  if (!data.imageUrl) {
+    throw new Error(data.error || 'The upload completed without returning an image URL.');
   }
   return data.imageUrl;
 }
