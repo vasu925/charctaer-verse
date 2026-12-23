@@ -630,7 +630,7 @@ export function ChatView({
       setStreamingMsgId(null);
 
       // Extract long-term memories via cloud only when not using zero-API On-Device mode
-      if (!isLocalMode && !isOllamaMode) {
+      if (!isLocalMode) {
         void extractAndSaveMemories(text, finalReply);
       }
 
