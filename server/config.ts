@@ -31,7 +31,7 @@ export function getModel1Key(): string {
 }
 
 export function getModel2Key(): string {
-  return (process.env.GROK_API_KEY || process.env.XAI_API_KEY || '').trim();
+  return (process.env.GROQ_API_KEY || process.env.GROK_API_KEY || process.env.XAI_API_KEY || '').trim();
 }
 
 function isBlockedPrivateHost(hostname: string): boolean {
