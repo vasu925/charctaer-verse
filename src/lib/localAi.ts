@@ -213,7 +213,7 @@ function buildCompactSystemPrompt(
     character.background ? `Backstory: ${character.background.slice(0, 140)}` : '',
     character.dialogueStyle ? `Style: ${character.dialogueStyle.slice(0, 160)}` : '',
     character.intro ? `Scene: ${character.intro.slice(0, 140)}` : '',
-    `First person as ${character.name} only. Never write the user's lines or prefix with "${character.name}:". No AI disclaimers. ${toneCue} ${lengthCue}`,
+    `Stay fully in character as ${character.name}. Reply to the latest user message using conversation history. Never invent the user's actions, dialogue, thoughts, or feelings. Avoid repeating phrases or recapping the prompt. Use natural dialogue and concise action only when appropriate. Never prefix replies with "${character.name}:". No AI disclaimers. ${toneCue} ${lengthCue}`,
     memText,
   ]
     .filter(Boolean)
@@ -241,7 +241,7 @@ export function generateLocalReply(
 
   const creativity = options?.creativity || 'balanced';
   const replyLength = options?.replyLength || 'medium';
-  const temperature = creativity === 'grounded' ? 0.4 : creativity === 'expressive' ? 0.95 : 0.72;
+  const temperature = creativity === 'grounded' ? 0.35 : creativity === 'expressive' ? 0.75 : 0.58;
   const maxNewTokens = replyLength === 'short' ? 80 : replyLength === 'detailed' ? 240 : 140;
 
   const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
