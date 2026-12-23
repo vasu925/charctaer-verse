@@ -8,6 +8,10 @@ import {
   updateProfile,
   deleteUser,
   reauthenticateWithPopup,
+  reauthenticateWithCredential,
+  EmailAuthProvider,
+  inMemoryPersistence,
+  setPersistence,
   signOut,
   User,
 } from 'firebase/auth';
@@ -54,6 +58,8 @@ const runtimeFirebaseConfig = {
 const app = initializeApp(runtimeFirebaseConfig);
 export const db = getFirestore(app, runtimeFirebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+// Keep authentication in memory only. A fresh page load must require a new sign-in.
+export const authPersistenceReady = setPersistence(auth, inMemoryPersistence);
 const googleProvider = new GoogleAuthProvider();
 
 export enum OperationType {
@@ -130,12 +136,14 @@ export function createClientId(prefix: string): string {
 
 // Auth actions
 export async function signInWithGoogle(): Promise<User> {
+  await authPersistenceReady;
   const cred = await signInWithPopup(auth, googleProvider);
   await ensureUserProfile(cred.user);
   return cred.user;
 }
 
 export async function loginWithEmail(email: string, password: string): Promise<User> {
+  await authPersistenceReady;
   const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
   await ensureUserProfile(cred.user);
   return cred.user;
@@ -146,6 +154,7 @@ export async function registerWithEmail(
   email: string,
   password: string
 ): Promise<User> {
+  await authPersistenceReady;
   const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
   const safeName = truncate(displayName, LIMITS.displayNameMax) || 'Member';
   await updateProfile(cred.user, { displayName: safeName });
@@ -720,8 +729,15 @@ export async function deleteMemory(memoryId: string): Promise<void> {
 }
 
 export async function reauthenticateCurrentUserWithGoogle(): Promise<void> {
-  if (!auth.currentUser) return;
+  if (!auth.currentUser) throw new Error('You are signed out. Please sign in again.');
   await reauthenticateWithPopup(auth.currentUser, googleProvider);
+}
+
+export async function reauthenticateCurrentUserWithPassword(password: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser?.email) throw new Error('No email/password account is currently signed in.');
+  const credential = EmailAuthProvider.credential(currentUser.email, password);
+  await reauthenticateWithCredential(currentUser, credential);
 }
 
 export async function deleteUserAccountAndData(
