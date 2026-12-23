@@ -99,7 +99,8 @@ function VesperApp() {
       if (nextUser) {
         try {
           const profile = await ensureUserProfile(nextUser);
-          setPreferredEngine(profile.preferredEngine || 'auto');
+          // Migrate accounts that previously selected the computer-only Ollama option.
+          setPreferredEngine((profile.preferredEngine as string) === 'ollama' ? 'local' : (profile.preferredEngine || 'auto'));
         } catch {
           // Profile creation error already logged via handleFirestoreError
         }
