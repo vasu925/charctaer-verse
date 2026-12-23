@@ -292,7 +292,15 @@ async function callOpenAiCompatible(
   includePenalties = true,
   extraBody?: Record<string, unknown>
 ): Promise<string | null> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  };
+  // ngrok's free browser interstitial otherwise returns HTML instead of forwarding
+  // the OpenAI-compatible API request to the Colab-hosted model server.
+  if (new URL(url).hostname.endsWith('ngrok-free.dev') || new URL(url).hostname.endsWith('ngrok-free.app')) {
+    headers['ngrok-skip-browser-warning'] = 'true';
+  }
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
   const { temperature, topP, maxTokens } = resolveGenerationParams(options);
@@ -345,7 +353,15 @@ async function streamOpenAiCompatible(
   includePenalties = true,
   extraBody?: Record<string, unknown>
 ): Promise<string | null> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  };
+  // ngrok's free browser interstitial otherwise returns HTML instead of forwarding
+  // the OpenAI-compatible API request to the Colab-hosted model server.
+  if (new URL(url).hostname.endsWith('ngrok-free.dev') || new URL(url).hostname.endsWith('ngrok-free.app')) {
+    headers['ngrok-skip-browser-warning'] = 'true';
+  }
   if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
   const { temperature, topP, maxTokens } = resolveGenerationParams(options);
