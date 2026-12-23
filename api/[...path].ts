@@ -1,5 +1,5 @@
-import app from '../server.ts';
+import app from '../server-bundle.mjs';
 
-// Keep this as a static import so Vercel's function bundler includes the
-// TypeScript Express application and its server-side dependencies.
+// The production build creates server-bundle.mjs with esbuild, bundling the
+// TypeScript Express app and all local server modules into a runtime JS file.
 export default app;
