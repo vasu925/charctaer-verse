@@ -25,7 +25,7 @@ type WorkerMessage =
   | { type: 'done'; requestId: string; reply: string; backend: LocalAiBackend }
   | { type: 'error'; requestId?: string; error: string };
 
-const LOCAL_MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
+const LOCAL_MODEL_ID = 'onnx-community/Qwen2.5-1.5B-Instruct';
 
 let worker: Worker | null = null;
 let snapshot: LocalAiSnapshot = {
@@ -241,8 +241,8 @@ export function generateLocalReply(
 
   const creativity = options?.creativity || 'balanced';
   const replyLength = options?.replyLength || 'medium';
-  const temperature = creativity === 'grounded' ? 0.35 : creativity === 'expressive' ? 0.75 : 0.58;
-  const maxNewTokens = replyLength === 'short' ? 80 : replyLength === 'detailed' ? 240 : 140;
+  const temperature = creativity === 'grounded' ? 0.3 : creativity === 'expressive' ? 0.65 : 0.5;
+  const maxNewTokens = replyLength === 'short' ? 64 : replyLength === 'detailed' ? 180 : 110;
 
   const messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }> = [
     { role: 'system', content: buildCompactSystemPrompt(character, memories, replyLength, creativity) },
