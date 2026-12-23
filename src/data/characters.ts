@@ -105,3 +105,12 @@ export const BUILT_IN_CHARACTERS: Character[] = [
     isBuiltIn: true,
   },
 ];
+
+export const CURATED_PORTRAITS = [
+  { label: 'Mira', url: '/src/assets/images/portrait_mira_chen_1797917907632.jpg' },
+  { label: 'Elena', url: '/src/assets/images/portrait_elena_rostova_1797917908143.jpg' },
+  { label: 'Julian', url: '/src/assets/images/portrait_julian_thorne_1797917908457.jpg' },
+  { label: 'Kenji', url: '/src/assets/images/portrait_kenji_takahashi_1797917908835.jpg' },
+  { label: 'Lucas', url: '/src/assets/images/portrait_lucas_mercer_1797917910665.jpg' },
+  { label: 'Amara', url: '/src/assets/images/portrait_amara_osei_1797917911028.jpg' },
+];
