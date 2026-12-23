@@ -45,7 +45,7 @@ import {
   saveUploadedImage,
 } from './server/services/storage';
 
-const app = express();
+export const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
@@ -783,7 +783,13 @@ async function startServer() {
   process.on('SIGINT', shutdown);
 }
 
-startServer().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+// Vercel imports this module as a serverless function. Keep the local listener for development/self-hosting only.
+if (process.env.VERCEL !== '1') {
+  startServer().catch((err) => {
+    console.error('Failed to start server:', err);
+    process.exit(1);
+  });
+}
+
+export default app;
+
