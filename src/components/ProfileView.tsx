@@ -20,6 +20,7 @@ import {
   listFollowing,
   loadWorldPostsOnce,
   reauthenticateCurrentUserWithGoogle,
+  reauthenticateCurrentUserWithPassword,
   unfollowCreator,
   updateUserDisplayName,
 } from '../lib/firebase';
@@ -91,6 +92,7 @@ export function ProfileView({
   const [deleteStatus, setDeleteStatus] = useState('');
   const [deleteError, setDeleteError] = useState('');
   const [needsReauth, setNeedsReauth] = useState(false);
+  const [reauthPassword, setReauthPassword] = useState('');
 
   useEffect(() => {
     setDisplayName(user?.displayName || '');
@@ -260,38 +262,31 @@ export function ProfileView({
       setDeleteError('Please type DELETE to confirm permanent account deletion.');
       return;
     }
-    setDeletingAccount(true);
-    setDeleteError('');
-    setNeedsReauth(false);
-    try {
-      await deleteUserAccountAndData(user.uid, (status) => setDeleteStatus(status));
-      onAccountDeleted();
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('requires-recent-login')) {
-        setNeedsReauth(true);
-        setDeleteError(
-          'For security, please verify your login again before permanently deleting your account.'
-        );
-      } else {
-        setDeleteError(msg || 'Could not delete account data.');
-      }
-      setDeleteStatus('');
-    } finally {
-      setDeletingAccount(false);
-    }
+    // Verify the account before deleting any Firestore data. This prevents a
+    // recent-login failure from leaving a partially deleted account behind.
+    setDeleteError('Please verify your identity before deletion. Your data has not been deleted yet.');
+    setDeleteStatus('');
+    setNeedsReauth(true);
+    setReauthPassword('');
   };
 
   const handleReauthAndDelete = async () => {
     setDeletingAccount(true);
     setDeleteError('');
     try {
-      await reauthenticateCurrentUserWithGoogle();
+      if (isGoogleUser) {
+        await reauthenticateCurrentUserWithGoogle();
+      } else {
+        await reauthenticateCurrentUserWithPassword(reauthPassword);
+      }
       setNeedsReauth(false);
       await deleteUserAccountAndData(user.uid, (status) => setDeleteStatus(status));
       onAccountDeleted();
     } catch (err) {
-      setDeleteError(err instanceof Error ? err.message : 'Re-authentication failed.');
+      const code = (err as { code?: string })?.code;
+      setDeleteError(code === 'auth/wrong-password' || code === 'auth/invalid-credential'
+        ? 'That password was not accepted. Please try again.'
+        : err instanceof Error ? err.message : 'Re-authentication failed.');
       setDeleteStatus('');
     } finally {
       setDeletingAccount(false);
@@ -714,15 +709,29 @@ export function ProfileView({
                 {deleteError && <p className="text-xs text-rose-400">{deleteError}</p>}
 
                 <div className="flex flex-wrap items-center gap-3">
-                  {needsReauth && isGoogleUser ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleReauthAndDelete()}
-                      disabled={deletingAccount}
-                      className="px-4 py-2 text-xs font-semibold bg-rose-600 text-white rounded-full hover:bg-rose-500 cursor-pointer disabled:opacity-60"
-                    >
-                      {deletingAccount ? 'Verifying...' : 'Verify with Google & delete'}
-                    </button>
+                  {needsReauth ? (
+                    <div className="flex flex-wrap items-center gap-2">
+                      {!isGoogleUser && (
+                        <input
+                          type="password"
+                          value={reauthPassword}
+                          onChange={(e) => setReauthPassword(e.target.value)}
+                          disabled={deletingAccount}
+                          autoComplete="current-password"
+                          placeholder="Current password"
+                          aria-label="Current password"
+                          className="px-3 py-2 text-xs bg-[#0B0B0D] border border-rose-500/40 rounded-xl text-[#F4F3EF]"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void handleReauthAndDelete()}
+                        disabled={deletingAccount || (!isGoogleUser && !reauthPassword)}
+                        className="px-4 py-2 text-xs font-semibold bg-rose-600 text-white rounded-full hover:bg-rose-500 cursor-pointer disabled:opacity-60"
+                      >
+                        {deletingAccount ? 'Verifying...' : isGoogleUser ? 'Verify with Google & delete' : 'Verify & delete'}
+                      </button>
+                    </div>
                   ) : (
                     <button
                       type="button"
