@@ -516,7 +516,9 @@ export function ChatView({
                 ? 'custom'
                 : preferredEngine === 'grok'
                   ? 'grok'
-                  : 'gemini',
+                  : preferredEngine === 'auto'
+                    ? 'auto'
+                    : 'gemini',
             stream: true,
             chatSettings: {
               creativity: chatPrefs.creativity,
