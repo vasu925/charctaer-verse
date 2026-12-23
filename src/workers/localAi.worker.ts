@@ -6,7 +6,7 @@ import {
   type TextGenerationPipeline,
 } from '@huggingface/transformers';
 
-const DEFAULT_MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
+const DEFAULT_MODEL_ID = 'onnx-community/Qwen2.5-1.5B-Instruct';
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
@@ -230,9 +230,9 @@ self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
       const output = await generator(prompt, {
         max_new_tokens: Math.min(Math.max(data.maxNewTokens ?? 140, 32), 260),
         temperature: data.temperature ?? 0.72,
-        top_p: 0.9,
+        top_p: 0.85,
         do_sample: true,
-        repetition_penalty: 1.18,
+        repetition_penalty: 1.12,
         return_full_text: false,
         streamer,
         stopping_criteria: stoppingCriteria,
