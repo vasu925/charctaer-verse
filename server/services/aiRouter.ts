@@ -103,7 +103,7 @@ let model2CooldownUntil = 0;
 
 const COOLDOWN_MS = 30_000;
 const MODEL2_COOLDOWN_MS = 60_000;
-const MODEL2_TIMEOUT_MS = 6_000;
+const MODEL2_TIMEOUT_MS = 30_000;
 const MODEL3_TIMEOUT_MS = 120_000;
 
 const model1Keys = getModel1Keys();
@@ -496,13 +496,20 @@ export async function runModel2Stream(
   options?: ChatGenerationOptions,
   characterName?: string
 ): Promise<string | null> {
-  const key = getModel2Key();
+  const groqKey = (process.env.GROQ_API_KEY || '').trim();
+  const key = groqKey || getModel2Key();
   if (!key || Date.now() < model2CooldownUntil) return null;
+  const endpoint = groqKey
+    ? 'https://api.groq.com/openai/v1/chat/completions'
+    : 'https://api.x.ai/v1/chat/completions';
+  const model = groqKey
+    ? (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile')
+    : 'grok-3-mini';
   try {
     const reply = await streamOpenAiCompatible(
-      'https://api.x.ai/v1/chat/completions',
+      endpoint,
       key,
-      'grok-3-mini',
+      model,
       systemInstruction,
       messages,
       MODEL2_TIMEOUT_MS,
@@ -511,7 +518,7 @@ export async function runModel2Stream(
       options,
       characterName,
       false,
-      { reasoning_effort: 'low' }
+      groqKey ? undefined : { reasoning_effort: 'low' }
     );
     if (reply) model2CooldownUntil = 0;
     return reply;
@@ -527,20 +534,27 @@ export async function runModel2Chat(
   options?: ChatGenerationOptions,
   characterName?: string
 ): Promise<string | null> {
-  const key = getModel2Key();
+  const groqKey = (process.env.GROQ_API_KEY || '').trim();
+  const key = groqKey || getModel2Key();
   if (!key || Date.now() < model2CooldownUntil) return null;
+  const endpoint = groqKey
+    ? 'https://api.groq.com/openai/v1/chat/completions'
+    : 'https://api.x.ai/v1/chat/completions';
+  const model = groqKey
+    ? (process.env.GROQ_MODEL || 'llama-3.3-70b-versatile')
+    : 'grok-3-mini';
   try {
     const reply = await callOpenAiCompatible(
-      'https://api.x.ai/v1/chat/completions',
+      endpoint,
       key,
-      'grok-3-mini',
+      model,
       systemInstruction,
       messages,
       MODEL2_TIMEOUT_MS,
       options,
       characterName,
       false,
-      { reasoning_effort: 'low' }
+      groqKey ? undefined : { reasoning_effort: 'low' }
     );
     if (reply) model2CooldownUntil = 0;
     return reply;
