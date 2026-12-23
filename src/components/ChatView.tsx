@@ -1458,57 +1458,6 @@ export function ChatView({
           className="relative z-20 px-3 sm:px-6 pb-3 pt-1.5 shrink-0"
         >
           <div className="max-w-3xl mx-auto space-y-2 relative">
-            {/* On-Device status strip (only when local engine active) */}
-            {preferredEngine === 'local' && (
-              <div className="px-3.5 py-2 bg-[#141418]/90 backdrop-blur-md border border-white/10 rounded-2xl space-y-1">
-                {localAi.state === 'loading' ? (
-                  <>
-                    <div className="flex items-center justify-between gap-3 text-xs">
-                      <span className="text-[#D4D4D8] truncate">
-                        {localAi.statusText || 'Downloading on-device model...'}
-                      </span>
-                      <span className="font-mono text-[#EED697] tabular-nums shrink-0">
-                        {localAi.progress}%
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full bg-white/[0.08] rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-[#E5A93C] transition-all duration-300"
-                        style={{ width: `${Math.max(2, localAi.progress)}%` }}
-                      />
-                    </div>
-                  </>
-                ) : localAi.state === 'ready' ? (
-                  <div className="flex items-center justify-between gap-3 text-[11.5px] text-[#C4C4CC]">
-                    <span>On-Device ready ({localAi.backend === 'webgpu' ? 'WebGPU' : 'CPU'})</span>
-                    <span className="text-[#EED697] shrink-0">No limit</span>
-                  </div>
-                ) : localAi.state === 'error' ? (
-                  <div className="flex items-center justify-between gap-3 text-xs">
-                    <span className="text-rose-300 truncate">{localAi.error}</span>
-                    <button
-                      type="button"
-                      onClick={() => void ensureLocalModel()}
-                      className="text-[#EED697] font-medium hover:underline cursor-pointer shrink-0"
-                    >
-                      Retry
-                    </button>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between gap-3 text-[11.5px] text-[#D4D4D8]">
-                    <span>Model 4 · Private on-device AI (one-time model download)</span>
-                    <button
-                      type="button"
-                      onClick={() => void ensureLocalModel()}
-                      className="text-[#EED697] font-semibold hover:underline cursor-pointer shrink-0"
-                    >
-                      Download
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Quick Model Switcher + Suggestions Popover (triggered by Lightbulb or model chip) */}
             {ideasOpen && (
               <div className="p-3 bg-[#15151B]/95 backdrop-blur-lg border border-white/12 rounded-2xl shadow-2xl space-y-3">
@@ -1522,8 +1471,6 @@ export function ChatView({
                       [
                         { id: 'gemini', label: 'Model 1' },
                         { id: 'grok', label: 'Model 2' },
-                        { id: 'custom', label: 'Model 3' },
-                        { id: 'local', label: 'Model 4 · On-Device' },
                       ] as Array<{ id: ChatEngine; label: string }>
                     ).map((opt) => {
                       const active =
@@ -1664,18 +1611,6 @@ export function ChatView({
                       id: 'grok' as ChatEngine,
                       label: 'Model 2',
                       desc: providers.grok ? 'Alternate cloud model' : 'Falls back to Model 1 until set',
-                    },
-                    {
-                      id: 'custom' as ChatEngine,
-                      label: 'Model 3 · Custom',
-                      desc: providers.custom
-                        ? `${providers.customNodes} self-hosted ${providers.customNodes === 1 ? 'server' : 'servers'}`
-                        : 'Connect a custom server URL. No API key required for local Ollama.',
-                    },
-                    {
-                      id: 'local' as ChatEngine,
-                      label: 'Model 4 · On-Device',
-                      desc: 'Private browser AI, no cap',
                     },
                   ]
                 ).map((opt) => {
