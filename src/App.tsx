@@ -10,6 +10,7 @@ import { AppView, Character, ChatEngine, Conversation, MemoryItem } from './type
 import { BUILT_IN_CHARACTERS } from './data/characters';
 import {
   auth,
+  authPersistenceReady,
   deleteAllConversations,
   deleteCharacter,
   deleteConversation,
@@ -94,7 +95,11 @@ function VesperApp() {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+    let unsubscribe: (() => void) | undefined;
+    let active = true;
+    void authPersistenceReady.then(() => {
+      if (!active) return;
+      unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (nextUser) {
         try {
@@ -114,8 +119,15 @@ function VesperApp() {
         }
       }
       setAuthReady(true);
+      });
+    }).catch((error) => {
+      console.error('Could not initialize sign-in persistence:', error);
+      if (active) setAuthReady(true);
     });
-    return unsubscribe;
+    return () => {
+      active = false;
+      unsubscribe?.();
+    };
   }, []);
 
   const refreshCharacters = useCallback(async () => {
