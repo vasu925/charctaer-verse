@@ -9,7 +9,10 @@ export interface CustomAiNode {
 
 export const PORT = Number(process.env.PORT) || 3000;
 export const IS_PROD = process.env.NODE_ENV === 'production';
-export const PORTRAITS_DIR = path.resolve(process.cwd(), 'data', 'portraits');
+// Vercel functions have a writable temporary directory, not a persistent project filesystem.
+export const PORTRAITS_DIR = process.env.VERCEL === '1'
+  ? path.resolve('/tmp', 'character-verse', 'portraits')
+  : path.resolve(process.cwd(), 'data', 'portraits');
 
 export const MAX_CHAT_TURNS = 24;
 export const MAX_TEXT_LENGTH = 4000;
