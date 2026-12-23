@@ -1028,8 +1028,6 @@ export function ChatView({
   const activeEngineLabel =
     preferredEngine === 'ollama'
       ? 'Ollama'
-      : preferredEngine === 'ollama'
-      ? 'Ollama'
       : preferredEngine === 'local'
       ? 'On-Device'
       : preferredEngine === 'custom'
