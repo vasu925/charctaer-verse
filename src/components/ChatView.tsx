@@ -52,6 +52,7 @@ import {
   updateMessageContent,
 } from '../lib/firebase';
 import { getAuthHeaders } from '../lib/api';
+import { generateOllamaReply } from '../lib/ollama';
 import { uploadCustomImage } from '../lib/media';
 import { MEMORY_CATEGORIES, isValidAvatarUrl } from '../lib/validation';
 import {
@@ -441,7 +442,10 @@ export function ChatView({
 
     const tempAssistantId = `stream_a_${Date.now()}`;
     const isLocalMode = preferredEngine === 'local';
-    const defaultLabel = isLocalMode
+    const isOllamaMode = preferredEngine === 'ollama';
+    const defaultLabel = isOllamaMode
+      ? 'Ollama (Local)'
+      : isLocalMode
       ? 'On-Device'
       : preferredEngine === 'custom'
         ? 'Model 3'
@@ -491,6 +495,13 @@ export function ChatView({
         );
         fullReply = result.reply || fullReply;
         modelUsed = result.backend === 'webgpu' ? 'On-Device GPU' : 'On-Device CPU';
+      } else if (isOllamaMode) {
+        const ollamaHistory = nextHistory
+          .filter((m) => m.modelUsed !== 'Greeting' || nextHistory.length === 1)
+          .slice(-12)
+          .map((m) => ({ role: m.role, content: m.content }));
+        fullReply = await generateOllamaReply(character, memories, ollamaHistory);
+        modelUsed = 'Ollama llama3.1';
       } else {
         const headers = await getAuthHeaders();
         const res = await fetch('/api/chat', {
@@ -630,7 +641,7 @@ export function ChatView({
       setStreamingMsgId(null);
 
       // Extract long-term memories via cloud only when not using zero-API On-Device mode
-      if (!isLocalMode) {
+      if (!isLocalMode && !isOllamaMode) {
         void extractAndSaveMemories(text, finalReply);
       }
 
@@ -1015,7 +1026,11 @@ export function ChatView({
         : 'text-[15px]';
 
   const activeEngineLabel =
-    preferredEngine === 'local'
+    preferredEngine === 'ollama'
+      ? 'Ollama'
+      : preferredEngine === 'ollama'
+      ? 'Ollama'
+      : preferredEngine === 'local'
       ? 'On-Device'
       : preferredEngine === 'custom'
         ? 'Model 3'
@@ -1522,10 +1537,13 @@ export function ChatView({
                         { id: 'grok', label: 'Model 2' },
                         { id: 'custom', label: 'Model 3' },
                         { id: 'local', label: 'On-Device' },
+                        { id: 'ollama', label: 'Ollama' },
                       ] as Array<{ id: ChatEngine; label: string }>
                     ).map((opt) => {
                       const active =
-                        opt.id === 'local'
+                        opt.id === 'ollama'
+                          ? preferredEngine === 'ollama'
+                          : opt.id === 'local'
                           ? preferredEngine === 'local'
                           : opt.id === 'custom'
                             ? preferredEngine === 'custom'
@@ -1533,9 +1551,11 @@ export function ChatView({
                               ? preferredEngine === 'grok'
                               : preferredEngine !== 'grok' &&
                                 preferredEngine !== 'custom' &&
-                                preferredEngine !== 'local';
+                                preferredEngine !== 'local' && preferredEngine !== 'ollama';
                       const title =
-                        opt.id === 'local'
+                        opt.id === 'ollama'
+                          ? 'Uses llama3.1 running on this computer through Ollama'
+                          : opt.id === 'local'
                           ? 'Runs privately in your browser with zero API cost'
                           : opt.id === 'custom'
                             ? providers.custom
@@ -1675,10 +1695,17 @@ export function ChatView({
                       label: 'On-Device',
                       desc: 'Private browser AI, no cap',
                     },
+                    {
+                      id: 'ollama' as ChatEngine,
+                      label: 'Ollama',
+                      desc: 'Local llama3.1 model on this computer',
+                    },
                   ]
                 ).map((opt) => {
                   const active =
-                    opt.id === 'local'
+                    opt.id === 'ollama'
+                      ? preferredEngine === 'ollama'
+                      : opt.id === 'local'
                       ? preferredEngine === 'local'
                       : opt.id === 'custom'
                         ? preferredEngine === 'custom'
