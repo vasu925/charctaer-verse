@@ -11,6 +11,7 @@ import {
 } from '../lib/validation';
 import { saveCharacter } from '../lib/firebase';
 import { getAuthHeaders } from '../lib/api';
+import { readApiJson } from '../lib/apiResponse';
 import { uploadCustomImage } from '../lib/media';
 import { speakCharacterText } from '../lib/voice';
 import { AvatarImage } from './AvatarImage';
@@ -139,9 +140,9 @@ export function StudioView({
           style: portraitStyle,
         }),
       });
-      const data = (await res.json()) as { imageUrl?: string; error?: string };
-      if (!res.ok || !data.imageUrl) {
-        throw new Error(data.error || 'Could not generate portrait.');
+      const data = await readApiJson<{ imageUrl?: string; error?: string }>(res);
+      if (!data.imageUrl) {
+        throw new Error(data.error || 'Portrait generation completed without returning an image URL.');
       }
       setAvatarUrl(data.imageUrl);
     } catch (err) {
