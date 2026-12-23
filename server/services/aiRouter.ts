@@ -391,7 +391,8 @@ async function streamOpenAiCompatible(
   });
 
   if (!response.ok || !response.body) {
-    throw new Error(`Upstream HTTP ${response.status}`);
+    const details = (await response.text()).slice(0, 1200);
+    throw new Error(`Upstream HTTP ${response.status}: ${details || response.statusText}`);
   }
 
   onStart();
@@ -463,7 +464,8 @@ export async function runCustomPoolStream(
         markNodeHealthy(node);
         return { reply, nodeId: node.id };
       }
-    } catch {
+    } catch (error) {
+      console.error('[Model 3] Cloudflare/custom AI request failed:', error instanceof Error ? error.message : String(error));
       markNodeFailed(node);
       if (started) {
         throw new Error('Model 3 stream was interrupted. Please try again.');
