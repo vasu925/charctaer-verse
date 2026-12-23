@@ -1,5 +1,5 @@
-import { getAuthHeaders } from './api';
-import { readApiJson } from './apiResponse';
+import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
+import { auth } from './firebase';
 
 const ALLOWED_TYPES = new Set(['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif']);
 const MAX_CLIENT_BYTES = 5 * 1024 * 1024;
@@ -8,11 +8,8 @@ function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        resolve(reader.result);
-      } else {
-        reject(new Error('Could not read the selected image file.'));
-      }
+      if (typeof reader.result === 'string') resolve(reader.result);
+      else reject(new Error('Could not read the selected image file.'));
     };
     reader.onerror = () => reject(new Error('Could not read the selected image file.'));
     reader.readAsDataURL(file);
@@ -62,17 +59,41 @@ export async function uploadCustomImage(file: File): Promise<string> {
     throw new Error('Image is too large. Please pick an image under 12 MB.');
   }
 
-  const dataUrl = await compressImageIfNeeded(file);
-  const headers = await getAuthHeaders();
-  const res = await fetch('/api/media/upload', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ dataUrl }),
-  });
+  const user = auth.currentUser;
+  if (!user) throw new Error('Please sign in again before uploading an image.');
 
-  const data = await readApiJson<{ imageUrl?: string; error?: string }>(res);
-  if (!data.imageUrl) {
-    throw new Error(data.error || 'The upload completed without returning an image URL.');
+  const dataUrl = await compressImageIfNeeded(file);
+  const response = await fetch(dataUrl);
+  if (!response.ok) throw new Error('Could not prepare the selected image.');
+  const blob = await response.blob();
+  if (blob.size > MAX_CLIENT_BYTES) {
+    throw new Error('Image is too large after processing. Please choose a smaller image.');
   }
-  return data.imageUrl;
+
+  const extension = blob.type === 'image/jpeg' ? 'jpg'
+    : blob.type === 'image/png' ? 'png'
+    : blob.type === 'image/gif' ? 'gif'
+    : 'webp';
+  const objectPath = `character-media/${user.uid}/${crypto.randomUUID()}.${extension}`;
+  const storage = getStorage(user.app);
+  const objectRef = ref(storage, objectPath);
+
+  try {
+    await uploadBytes(objectRef, blob, {
+      contentType: blob.type || 'image/webp',
+      cacheControl: 'public,max-age=31536000,immutable',
+    });
+    return await getDownloadURL(objectRef);
+  } catch (error) {
+    const code = error && typeof error === 'object' && 'code' in error
+      ? String((error as { code: unknown }).code)
+      : '';
+    if (code === 'storage/unauthorized') {
+      throw new Error('Firebase Storage rules are blocking uploads. Publish the storage.rules file, then try again.');
+    }
+    if (code === 'storage/quota-exceeded') {
+      throw new Error('Firebase Storage quota has been reached.');
+    }
+    throw new Error('Image upload failed. Check Firebase Storage setup and try again.');
+  }
 }
