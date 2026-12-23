@@ -442,7 +442,7 @@ export function ChatView({
     const tempAssistantId = `stream_a_${Date.now()}`;
     const isLocalMode = preferredEngine === 'local';
     const defaultLabel = isLocalMode
-      ? 'On-Device'
+      ? 'Model 4 · On-Device'
       : preferredEngine === 'custom'
         ? 'Model 3'
         : preferredEngine === 'grok'
@@ -1018,7 +1018,7 @@ export function ChatView({
 
   const activeEngineLabel =
     preferredEngine === 'local'
-      ? 'On-Device'
+      ? 'Model 4 · On-Device'
       : preferredEngine === 'custom'
         ? 'Model 3'
         : preferredEngine === 'grok'
@@ -1496,7 +1496,7 @@ export function ChatView({
                   </div>
                 ) : (
                   <div className="flex items-center justify-between gap-3 text-[11.5px] text-[#D4D4D8]">
-                    <span>On-device private AI (one-time ~350 MB download)</span>
+                    <span>Model 4 · Private on-device AI (one-time model download)</span>
                     <button
                       type="button"
                       onClick={() => void ensureLocalModel()}
@@ -1523,7 +1523,7 @@ export function ChatView({
                         { id: 'gemini', label: 'Model 1' },
                         { id: 'grok', label: 'Model 2' },
                         { id: 'custom', label: 'Model 3' },
-                        { id: 'local', label: 'On-Device' },
+                        { id: 'local', label: 'Model 4 · On-Device' },
                       ] as Array<{ id: ChatEngine; label: string }>
                     ).map((opt) => {
                       const active =
@@ -1542,7 +1542,7 @@ export function ChatView({
                           : opt.id === 'custom'
                             ? providers.custom
                               ? `Self-hosted Model 3 (${providers.customNodes} servers connected)`
-                              : 'Configure CUSTOM_AI_BASE_URLS in Settings > Secrets'
+                              : 'Connect an Ollama-compatible server URL. API key is optional.'
                             : opt.id === 'grok' && !providers.grok
                               ? 'Model 2 falls back to Model 1 until configured'
                               : `Switch to ${opt.label}`;
@@ -1667,14 +1667,14 @@ export function ChatView({
                     },
                     {
                       id: 'custom' as ChatEngine,
-                      label: 'Model 3',
+                      label: 'Model 3 · Custom',
                       desc: providers.custom
                         ? `${providers.customNodes} self-hosted ${providers.customNodes === 1 ? 'server' : 'servers'}`
-                        : 'Connect custom server URL',
+                        : 'Connect a custom server URL. No API key required for local Ollama.',
                     },
                     {
                       id: 'local' as ChatEngine,
-                      label: 'On-Device',
+                      label: 'Model 4 · On-Device',
                       desc: 'Private browser AI, no cap',
                     },
                   ]
