@@ -227,9 +227,9 @@ app.post(
     );
 
     const requestedEngine =
-      body.engine === 'grok' || body.engine === 'custom' || body.engine === 'gemini'
+      body.engine === 'auto' || body.engine === 'grok' || body.engine === 'custom' || body.engine === 'gemini'
         ? body.engine
-        : 'gemini';
+        : 'auto';
     const wantsStream = body.stream === true;
     const providers = getProviderSummary();
 
@@ -295,7 +295,7 @@ app.post(
         }
 
         // Model 2: Alternate cloud inference backend with fast fallback
-        if (requestedEngine === 'grok' && providers.grok) {
+        if ((requestedEngine === 'grok' || requestedEngine === 'auto') && providers.grok) {
           let emittedAny = false;
           try {
             const reply = await runModel2Stream(
@@ -405,7 +405,7 @@ app.post(
         return;
       }
 
-      if (requestedEngine === 'grok' && providers.grok) {
+      if ((requestedEngine === 'grok' || requestedEngine === 'auto') && providers.grok) {
         try {
           const reply = await runModel2Chat(
             systemInstruction,
