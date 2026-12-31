@@ -10,7 +10,7 @@ import {
   reauthenticateWithPopup,
   reauthenticateWithCredential,
   EmailAuthProvider,
-  inMemoryPersistence,
+  browserLocalPersistence,
   setPersistence,
   signOut,
   User,
@@ -58,8 +58,8 @@ const runtimeFirebaseConfig = {
 const app = initializeApp(runtimeFirebaseConfig);
 export const db = getFirestore(app, runtimeFirebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
-// Keep authentication in memory only. A fresh page load must require a new sign-in.
-export const authPersistenceReady = setPersistence(auth, inMemoryPersistence);
+// Persist the signed-in session across reloads and browser restarts until the user signs out.
+export const authPersistenceReady = setPersistence(auth, browserLocalPersistence);
 const googleProvider = new GoogleAuthProvider();
 
 export enum OperationType {
