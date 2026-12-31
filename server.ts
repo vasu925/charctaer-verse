@@ -153,7 +153,7 @@ app.post(
 // AI inference endpoint for cloud and local model providers
 app.post(
   '/api/chat',
-  optionalFirebaseAuth,
+  requireFirebaseAuth,
   chatLimiter,
   aiConcurrencyGuard,
   defaultJsonParser,
@@ -559,7 +559,7 @@ app.post(
 // Expressive AI Voice TTS endpoint
 app.post(
   '/api/voice/speak',
-  optionalFirebaseAuth,
+  requireFirebaseAuth,
   voiceLimiter,
   aiConcurrencyGuard,
   defaultJsonParser,
@@ -619,7 +619,7 @@ app.post(
 // Audio transcription endpoint
 app.post(
   '/api/voice/transcribe',
-  optionalFirebaseAuth,
+  requireFirebaseAuth,
   voiceLimiter,
   heavyMediaConcurrencyGuard,
   largeJsonParser,
