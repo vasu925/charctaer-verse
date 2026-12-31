@@ -68,7 +68,6 @@ export function LoginView({
     setError('');
     try {
       await signInWithGoogle();
-      onSuccess();
     } catch (err) {
       setError(formatAuthError(err));
     } finally {
