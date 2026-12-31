@@ -135,12 +135,11 @@ export function createClientId(prefix: string): string {
 }
 
 // Auth actions
-export async function signInWithGoogle(): Promise<User> {
+export async function signInWithGoogle(): Promise<void> {
   await authPersistenceReady;
   // Redirect-based Google auth avoids popup APIs that may be unavailable in embedded browsers.
   await signInWithRedirect(auth, googleProvider);
   // The browser navigates away; onAuthStateChanged completes profile setup after returning.
-  throw new Error('Redirecting to Google sign-in...');
 }
 
 export async function loginWithEmail(email: string, password: string): Promise<User> {
