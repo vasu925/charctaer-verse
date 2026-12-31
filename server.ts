@@ -41,7 +41,6 @@ import {
 } from './server/services/aiRouter';
 import {
   resolvePortraitPath,
-  savePortraitImage,
   saveUploadedImage,
 } from './server/services/storage';
 
@@ -114,7 +113,7 @@ app.get('/api/health', apiReadLimiter, (_req: Request, res: Response) => {
     status: 'ok',
     services: {
       authAndData: 'firebase',
-      mediaStorage: 'dedicated-local',
+      mediaStorage: 'firebase-storage',
       inferenceRouter: 'active',
     },
     providers: getProviderSummary(),
@@ -714,8 +713,20 @@ app.post(
         return;
       }
 
-      const imageUrl = await savePortraitImage(img.data, img.mime_type || 'image/png');
-      res.json({ imageUrl });
+      const mimeType = img.mime_type || 'image/png';
+      if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(mimeType)) {
+        res.status(502).json({ error: 'Portrait generation returned an unsupported image format.' });
+        return;
+      }
+      const imageBuffer = Buffer.from(img.data, 'base64');
+      if (!imageBuffer.length || imageBuffer.length > 5 * 1024 * 1024) {
+        res.status(502).json({ error: 'Generated portrait is empty or exceeds the 5 MB limit.' });
+        return;
+      }
+      res.setHeader('Content-Type', mimeType);
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.status(200).send(imageBuffer);
     } catch (err) {
       const info = extractApiError(err);
       res.status(info.status).json({ error: info.message });
