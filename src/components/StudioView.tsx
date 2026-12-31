@@ -12,7 +12,7 @@ import {
 import { saveCharacter } from '../lib/firebase';
 import { getAuthHeaders } from '../lib/api';
 import { readApiJson } from '../lib/apiResponse';
-import { uploadCustomImage } from '../lib/media';
+import { uploadCustomImage, uploadImageBlob } from '../lib/media';
 import { speakCharacterText } from '../lib/voice';
 import { AvatarImage } from './AvatarImage';
 
@@ -140,11 +140,13 @@ export function StudioView({
           style: portraitStyle,
         }),
       });
-      const data = await readApiJson<{ imageUrl?: string; error?: string }>(res);
-      if (!data.imageUrl) {
-        throw new Error(data.error || 'Portrait generation completed without returning an image URL.');
+      if (!res.ok) {
+        const data = await readApiJson<{ error?: string }>(res);
+        throw new Error(data.error || 'Portrait generation failed.');
       }
-      setAvatarUrl(data.imageUrl);
+      const imageBlob = await res.blob();
+      const imageUrl = await uploadImageBlob(imageBlob, 'generated-portrait');
+      setAvatarUrl(imageUrl);
     } catch (err) {
       setImgError(err instanceof Error ? err.message : 'Portrait generation failed.');
     } finally {
