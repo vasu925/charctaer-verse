@@ -4,7 +4,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { getRedirectResult, onAuthStateChanged, User } from 'firebase/auth';
 import { Globe, Home, MessageSquare, PlusSquare, User as UserIcon } from 'lucide-react';
 import { AppView, Character, ChatEngine, Conversation, MemoryItem } from './types';
 import { BUILT_IN_CHARACTERS } from './data/characters';
@@ -97,7 +97,14 @@ function VesperApp() {
   useEffect(() => {
     let unsubscribe: (() => void) | undefined;
     let active = true;
-    void authPersistenceReady.then(() => {
+    void authPersistenceReady.then(async () => {
+      if (!active) return;
+      // Complete and inspect any Google sign-in redirect before observing auth state.
+      try {
+        await getRedirectResult(auth);
+      } catch (error) {
+        console.error('Google sign-in redirect could not be completed:', error);
+      }
       if (!active) return;
       unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
